@@ -1,4 +1,8 @@
-require('dotenv').config();
+try {
+  require('dotenv').config();
+} catch (err) {
+  // No Render, as variáveis de ambiente já são carregadas pelo painel
+}
 const path = require('path');
 const express = require('express');
 const http = require('http');
