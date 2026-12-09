@@ -1,0 +1,14 @@
+{
+  "name": "aula-ingles-meet",
+  "version": "1.0.0",
+  "description": "Plataforma open source de videoconferencia para aulas de ingles (ate 6 participantes)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
