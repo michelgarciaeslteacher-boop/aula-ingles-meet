@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to class</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TELA 1: ENTRADA -->
+  <section id="entry-screen" class="screen active">
+    <div class="card gray-surface">
+      <h1>Welcome to class</h1>
+      <p class="subtitle">Acesse a sala pelo navegador com seu link.</p>
+
+      <div class="field">
+        <label for="name-input">Seu nome</label>
+        <input id="name-input" type="text" placeholder="Ex.: Maria Silva" maxlength="40" />
+      </div>
+
+      <div class="field">
+        <label for="role-select">Perfil de acesso</label>
+        <select id="role-select">
+          <option value="student">Aluno(a)</option>
+          <option value="teacher">Professor (Administrador)</option>
+        </select>
+      </div>
+
+      <div id="pin-group" class="field hidden">
+        <label for="pin-input">PIN do Professor</label>
+        <input id="pin-input" type="password" placeholder="Digite o PIN" />
+      </div>
+
+      <button id="join-btn" class="btn-primary btn-lg">Entrar na Sala</button>
+      <p id="entry-error" class="error-text"></p>
+    </div>
+  </section>
+
+  <!-- TELA 2: SALA DE ESPERA -->
+  <section id="waiting-screen" class="screen">
+    <div class="card gray-surface">
+      <div class="spinner" aria-hidden="true"></div>
+      <h2>Sala de Espera</h2>
+      <p>Aguarde a permissão do professor para entrar na aula.</p>
+    </div>
+  </section>
+
+  <!-- TELA 3: SALA DE AULA -->
+  <section id="room-screen" class="screen">
+    <header class="top-bar gray-surface">
+      <div class="room-left">
+        <strong class="welcome-title">Welcome to class</strong>
+      </div>
+
+      <!-- TEMPORIZADOR CENTRAL INICIADO QUANDO O PRIMEIRO ALUNO ENTRA -->
+      <div id="lesson-timer" class="lesson-timer hidden" title="Tempo de aula">
+        ⏱️ <span id="timer-value">00:00</span>
+      </div>
+
+      <!-- CONTROLES DO TOPO DIREITO: CADEADO + ENTRADA SEPARADA + TEXTO/ÁUDIO -->
+      <div class="top-right">
+        <button id="toggle-lock-btn" class="gray-icon-btn mustard-border hidden" title="Trancar / Destrancar sala" aria-label="Trancar sala">
+          <span id="lock-icon">🔓</span>
+        </button>
+
+        <button id="waiting-control-btn" class="gray-pill-btn mustard-border hidden" title="Controle de entrada na sala">
+          <span>🚪</span>
+          <span>Entrada</span>
+          <span id="waiting-badge" class="count-pill">0</span>
+        </button>
+
+        <button id="toggle-exercise-btn" class="gray-pill-btn mustard-border" title="Abrir Texto e Áudio">
+          <span>📝</span>
+          <span>Texto / Áudio</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-workspace" class="main-workspace chat-right">
+      <!-- ÁREA DE VÍDEO / COMPARTILHAMENTO -->
+      <div id="stage-area" class="stage-area">
+        <!-- PALCO PRINCIPAL DE COMPARTILHAMENTO (TELA / WORD / IMAGEM / VÍDEO / ÁUDIO) -->
+        <div id="share-stage" class="share-stage hidden">
+          <div class="share-header">
+            <span id="share-label">Compartilhamento ativo</span>
+            <div class="share-header-actions">
+              <button id="stop-share-btn" class="btn-danger btn-xs hidden">
+                Parar
+              </button>
+            </div>
+          </div>
+
+          <div id="share-media-container" class="share-media-container">
+            <video id="shared-screen-video" autoplay playsinline controls class="hidden"></video>
+            <img id="shared-image-preview" alt="Imagem compartilhada" class="shared-image-preview hidden" />
+
+            <div id="shared-audio-box" class="audio-share-box gray-surface hidden">
+              <p class="audio-share-title" id="shared-audio-heading">🔊 Áudio Ativo</p>
+              <p class="muted" id="shared-audio-sub">Reproduzindo áudio compartilhado.</p>
+              <audio id="shared-audio-player" autoplay controls></audio>
+            </div>
+
+            <!-- BALÃO DE MENSAGENS SOBREPOSTO A QUALQUER COMPARTILHAMENTO -->
+            <div id="share-speech-balloon" class="share-speech-balloon hidden">
+              <button id="close-speech-balloon-btn" type="button" class="balloon-close-btn" title="Fechar (X)">✕</button>
+              <div id="balloon-sender" class="balloon-sender"></div>
+              <div id="balloon-text" class="balloon-text"></div>
+            </div>
+
+            <!-- CAIXA RÁPIDA DE DIGITAÇÃO ACIONADA PELA JANELA FLUTUANTE -->
+            <div id="share-chat-overlay" class="share-chat-overlay gray-surface mustard-border hidden">
+              <div class="share-overlay-header">
+                <strong>Escrever mensagem</strong>
+                <button id="close-share-overlay-btn" class="gray-icon-btn mustard-border btn-xs" title="Fechar (X)">✕</button>
+              </div>
+              <form id="overlay-chat-form" class="overlay-chat-form">
+                <input id="overlay-chat-input" type="text" placeholder="Digite e aperte Enter..." maxlength="1000" autocomplete="off" />
+                <button type="submit" class="btn-primary btn-xs">Enviar</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- GRADE QUADRADA / JANELA FLUTUANTE SOBREPOSTA (PROFESSOR SEMPRE À ESQUERDA) -->
+        <div id="participants-container" class="video-grid">
+          <div id="floating-chat-shortcut" class="floating-chat-bar hidden">
+            <button id="floating-msg-btn" type="button" class="floating-msg-btn mustard-border" title="Escrever mensagem sobreposta">
+              💬 Mensagem
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAINEL LATERAL: CHAT OU TEXTO + ÁUDIO MP3 -->
+      <aside id="side-panel" class="side-panel gray-surface hidden">
+        <div class="side-header">
+          <strong id="side-panel-title">Chat</strong>
+          <div class="side-header-actions">
+            <button id="switch-chat-side-btn" class="gray-icon-btn mustard-border btn-xs" title="Mover chat entre esquerda e direita">
+              ⇄
+            </button>
+            <button id="close-panel-btn" class="gray-icon-btn mustard-border btn-xs" title="Fechar (X)">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- MODO CHAT -->
+        <div id="panel-chat" class="panel-body hidden">
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" placeholder="Escreva e aperte Enter..." maxlength="1000" autocomplete="off" />
+            <button type="submit" class="btn-primary">Enviar</button>
+          </form>
+        </div>
+
+        <!-- MODO TEXTO / EXERCÍCIO + PLAYER MP3 -->
+        <div id="panel-exercise" class="panel-body hidden">
+          <div id="exercise-permission-bar" class="permission-bar hidden">
+            <label>
+              <input id="allow-students-edit" type="checkbox" />
+              Permitir que os alunos editem o texto simultaneamente
+            </label>
+          </div>
+
+          <div
+            id="exercise-editor"
+            class="exercise-editor"
+            contenteditable="false"
+            data-placeholder="Escreva o texto ou exercício aqui..."
+          ></div>
+
+          <!-- ÁREA DE ÁUDIO MP3 CONJUNTA -->
+          <div class="audio-exercise-box">
+            <div class="audio-ex-header">
+              <strong>🎧 Áudio do Exercício (MP3)</strong>
+              <span id="audio-ex-title" class="muted">Nenhum áudio carregado</span>
+            </div>
+
+            <div id="teacher-mp3-upload" class="mp3-upload-row hidden">
+              <input id="mp3-file-input" type="file" accept="audio/mpeg,audio/mp3,audio/*" />
+              <button id="clear-mp3-btn" class="btn-secondary btn-xs" type="button">Remover</button>
+            </div>
+
+            <div id="mp3-player-controls" class="mp3-controls hidden">
+              <audio id="exercise-audio-el" preload="metadata"></audio>
+              <div class="mp3-buttons">
+                <button id="mp3-rewind-btn" class="gray-pill-btn mustard-border btn-xs" type="button" title="Voltar 5 segundos">
+                  ⏪ -5s
+                </button>
+                <button id="mp3-playpause-btn" class="btn-primary btn-xs" type="button">
+                  ▶ Play
+                </button>
+                <button id="mp3-forward-btn" class="gray-pill-btn mustard-border btn-xs" type="button" title="Avançar 5 segundos">
+                  +5s ⏩
+                </button>
+              </div>
+              <div class="mp3-progress-wrap">
+                <input id="mp3-seek" type="range" min="0" max="100" value="0" step="0.1" />
+                <span id="mp3-time" class="muted">00:00 / 00:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- POPOVER SEPARADO DE CONTROLE DE ENTRADA E PERMISSÕES -->
+    <div id="waiting-popover" class="waiting-popover gray-surface mustard-border hidden">
+      <div class="popover-header">
+        <strong>Controle de Entrada</strong>
+        <button id="close-waiting-popover-btn" class="gray-icon-btn mustard-border btn-xs">✕</button>
+      </div>
+      <h4>Aguardando na Sala de Espera</h4>
+      <div id="waiting-list" class="admin-list">
+        <p class="muted">Nenhum aluno aguardando.</p>
+      </div>
+      <h4>Alunos na Aula</h4>
+      <div id="students-control-list" class="admin-list">
+        <p class="muted">Nenhum aluno conectado.</p>
+      </div>
+    </div>
+
+    <!-- BARRA INFERIOR MINIMALISTA COM DROPDOWNS EMBUTIDOS EM MIC E CÂMERA -->
+    <footer class="bottom-bar">
+      <!-- ÁUDIO + DROPDOWN EMBUTIDO COM SELETOR E TESTE DE MICROFONE -->
+      <div class="dropin-wrap">
+        <div class="split-btn mustard-border">
+          <button id="mic-btn" class="gray-ctrl-btn" aria-label="Microfone">
+            <span class="ctrl-icon">🎤</span>
+            <span class="ctrl-label">Mic</span>
+          </button>
+          <button id="mic-menu-btn" class="dropin-arrow-btn" type="button" title="Opções do microfone" aria-label="Opções do microfone">
+            ▾
+          </button>
+        </div>
+        <div id="mic-dropdown" class="dropin-menu gray-surface mustard-border hidden">
+          <div class="dropin-title">Microfone</div>
+          <select id="mic-select" class="dropin-select">
+            <option value="">Mic padrão</option>
+          </select>
+          <button id="test-mic-btn" class="dropin-option-btn" type="button">
+            <span>🎙️ Testar microfone</span>
+            <span id="mic-test-status" class="muted">Testar</span>
+          </button>
+          <div class="mic-level-track">
+            <div id="mic-level-fill" class="mic-level-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CÂMERA + DROPDOWN EMBUTIDO DE ESPELHAR E BLUR -->
+      <div class="dropin-wrap">
+        <div class="split-btn mustard-border">
+          <button id="cam-btn" class="gray-ctrl-btn" aria-label="Câmera">
+            <span class="ctrl-icon">📷</span>
+            <span class="ctrl-label">Câmera</span>
+          </button>
+          <button id="cam-menu-btn" class="dropin-arrow-btn" type="button" title="Opções da câmera" aria-label="Opções da câmera">
+            ▾
+          </button>
+        </div>
+        <div id="cam-dropdown" class="dropin-menu gray-surface mustard-border hidden">
+          <div class="dropin-title">Câmera</div>
+          <button id="mirror-btn" class="dropin-option-btn" type="button">
+            <span>🪞 Espelhar imagem</span>
+            <span id="mirror-status" class="muted">Off</span>
+          </button>
+          <button id="blur-btn" class="dropin-option-btn" type="button">
+            <span>🌫️ Desfocar fundo (Blur)</span>
+            <span id="blur-status" class="muted">Off</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- COMPARTILHAMENTO DE TELA / JANELA / WORD + ARQUIVO DE IMAGEM / VÍDEO / ÁUDIO -->
+      <button id="share-screen-btn" class="gray-ctrl-btn mustard-border share-feature-btn hidden" aria-label="Compartilhar Tela ou Word">
+        <span class="ctrl-icon">🖥️</span>
+        <span class="ctrl-label">Tela / Word</span>
+      </button>
+
+      <div class="dropin-wrap share-feature-btn hidden">
+        <button id="share-media-file-btn" class="gray-ctrl-btn mustard-border" type="button" title="Compartilhar imagem, vídeo ou áudio do computador">
+          <span class="ctrl-icon">🎬</span>
+          <span class="ctrl-label">Mídia</span>
+        </button>
+        <input id="media-file-picker" type="file" accept="image/*,video/*,audio/*" class="hidden" />
+      </div>
+
+      <button id="share-audio-btn" class="gray-ctrl-btn mustard-border teacher-only hidden" aria-label="Compartilhar Apenas Áudio do Sistema">
+        <span class="ctrl-icon">🔊</span>
+        <span class="ctrl-label">Só Áudio</span>
+      </button>
+
+      <!-- CHAT -->
+      <button id="chat-btn" class="gray-ctrl-btn mustard-border" aria-label="Chat">
+        <span class="ctrl-icon">💬</span>
+        <span class="ctrl-label">Chat</span>
+      </button>
+
+      <!-- SAIR (SE FOR PROFESSOR, ENCERRA PARA TODOS) -->
+      <button id="leave-btn" class="gray-ctrl-btn danger-gray" aria-label="Sair">
+        <span class="ctrl-icon">📞</span>
+        <span class="ctrl-label">Sair</span>
+      </button>
+    </footer>
+
+    <!-- ELEMENTOS OCULTOS PARA BLUR E PIP DE CÂMERAS (PROFESSOR + ALUNOS) -->
+    <canvas id="blur-canvas" class="hidden"></canvas>
+    <canvas id="pip-participants-canvas" class="hidden"></canvas>
+    <video id="pip-participants-video" autoplay playsinline muted class="hidden"></video>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
